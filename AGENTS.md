@@ -4,15 +4,16 @@ Bun + Turborepo monorepo for Puttu, a centralized multi-provider file management
 
 ## Layout
 
-| Path                         | What it is                                                                                  |
-| :--------------------------- | :------------------------------------------------------------------------------------------ |
-| `apps/api`                   | Hono API server (read `apps/api/AGENTS.md` first)                                           |
-| `apps/web`                   | Next.js 16 web console with `proxy.ts` (read `apps/web/AGENTS.md` first)                    |
-| `packages/db`                | `@puttu/db`: Drizzle schema and Postgres client (`agents/rules/db.md`)                      |
-| `packages/ui`                | `@puttu/ui`: web UI components (read `packages/ui/AGENTS.md` first)                         |
-| `packages/features/*`        | Feature modules (`packages/features/<name>/server`, `agents/rules/feature-architecture.md`) |
-| `packages/shared`            | `@puttu/shared`: shared contracts, DTO schemas, and types                                   |
-| `packages/typescript-config` | `@puttu/typescript-config`: shared tsconfig bases                                           |
+| Path                         | What it is                                                                                       |
+| :--------------------------- | :----------------------------------------------------------------------------------------------- |
+| `apps/api`                   | Hono API server (read `apps/api/AGENTS.md` first)                                                |
+| `apps/web`                   | Next.js 16 web console with `proxy.ts` (read `apps/web/AGENTS.md` first)                         |
+| `packages/db`                | `@puttu/db`: Drizzle schema and Postgres client (`agents/rules/db.md`)                           |
+| `packages/env`               | `@puttu/env`: centralized `@t3-oss/env` + Zod env schemas (`./common`, `./api`, `./db`, `./web`) |
+| `packages/ui`                | `@puttu/ui`: web UI components (read `packages/ui/AGENTS.md` first)                              |
+| `packages/features/*`        | Feature modules (`packages/features/<name>/server`, `agents/rules/feature-architecture.md`)      |
+| `packages/shared`            | `@puttu/shared`: shared contracts, DTO schemas, and types                                        |
+| `packages/typescript-config` | `@puttu/typescript-config`: shared tsconfig bases                                                |
 
 ## Commands
 
@@ -20,9 +21,10 @@ Run from the repo root. Use `bun`/`bunx`, never npm or yarn.
 
 ```sh
 bun install
-bun fmt               # format and organize imports (only formatter/linter: bun fmt)
-bun run lint          # verify formatting & import organization via bun fmt --check
+bun fmt               # format and organize imports
+bun run lint          # verify formatting, import order, and no-direct-env rule
 bun run typecheck     # type-check all workspaces via bun check
+bun run test          # run workspace tests
 bun run build
 bun run dev           # starts Turborepo TUI across apps and packages
 bun run db:generate
@@ -39,6 +41,7 @@ Run `lint`, `typecheck`, and `build` before considering any change complete.
 - **UI rules ([agents/rules/ui.md](agents/rules/ui.md) & [packages/ui/AGENTS.md](packages/ui/AGENTS.md))**: Reuse existing `@puttu/ui` components before writing custom markup. Each component in `packages/ui/src/components/<name>/` ships `<name>.tsx`, `<name>.stories.tsx` (with a `play` test), `<name>.mdx`, `<name>.test.tsx`, and `index.ts`.
 - **Database rules ([agents/rules/db.md](agents/rules/db.md))**: Each feature owns its schema file (`packages/db/src/schema/<feature>.ts`) re-exported from `packages/db/src/schema/index.ts`. Use `buildRowPatch(before, after)` for updates, SQL-first migrations, and explicit projections on tables holding secrets.
 - **Zero data leak ([agents/rules/security-zero-leak.md](agents/rules/security-zero-leak.md))**: Never expose raw provider credentials, unhashed API keys, or cross-tenant data in DTOs, responses, client bundles, or logs.
+- **Validated env only (`@puttu/env`)**: Never access `process.env` or `import.meta` directly outside `packages/env`; always import from `@puttu/env/api`, `@puttu/env/db`, or `@puttu/env/web`.
 
 <!-- BEGIN:turborepo-agent-rules -->
 

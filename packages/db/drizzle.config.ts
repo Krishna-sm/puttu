@@ -1,3 +1,4 @@
+import { createDbEnv } from "@puttu/env/db";
 import { defineConfig } from "drizzle-kit";
 
 export default defineConfig({
@@ -5,9 +6,7 @@ export default defineConfig({
   out: "./drizzle",
   dialect: "postgresql",
   dbCredentials: {
-    url:
-      process.env.DATABASE_URL ??
-      "postgresql://puttu:puttu_dev_password@localhost:5432/puttu",
+    url: createDbEnv().DATABASE_URL,
   },
   strict: true,
 });
