@@ -1,0 +1,30 @@
+bun -e '
+import fs from "node:fs";
+
+const msgFile = process.argv[1];
+const raw = fs.readFileSync(msgFile, "utf8");
+const subject = (raw.split(/\r?\n/)[0] ?? "").trim();
+
+if (/^(Merge |Revert )/.test(subject)) {
+  process.exit(0);
+}
+
+const pattern = /^(feat|chore|ref|fix|enhance):\(([a-z0-9][a-z0-9-]*)\): (.+?)(?:\s+#([1-9][0-9]*))?$/;
+const match = pattern.exec(subject);
+
+if (!match) {
+  console.error("\nInvalid commit message:", JSON.stringify(subject));
+  console.error("Expected: feat|chore|ref|fix|enhance:(scope): message [#<issue-no>]");
+  console.error("Examples:");
+  console.error("  feat:(api): add health route");
+  console.error("  fix:(db): handle pool timeout #14\n");
+  process.exit(1);
+}
+
+const message = (match[3] ?? "").trim();
+if (message.length === 0 || message.length > 60 || subject.length > 72) {
+  console.error("\nCommit message must be short and thin (<= 60 chars message, <= 72 chars total).");
+  console.error("Got (" + subject.length + " chars):", JSON.stringify(subject) + "\n");
+  process.exit(1);
+}
+' "$1"

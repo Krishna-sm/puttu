@@ -1,0 +1,22 @@
+{
+  "name": "@puttu/shared",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "lint": "bun fmt --check .",
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@puttu/typescript-config": "workspace:*",
+    "typescript": "7.0.2"
+  }
+}

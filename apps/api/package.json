@@ -1,0 +1,23 @@
+{
+  "name": "api",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "build": "tsc",
+    "start": "bun src/index.ts",
+    "lint": "bun fmt --check .",
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.6",
+    "@puttu/shared": "workspace:*",
+    "hono": "^4.11.4"
+  },
+  "devDependencies": {
+    "@puttu/typescript-config": "workspace:*",
+    "@types/node": "26.4.1",
+    "typescript": "7.0.2"
+  }
+}
