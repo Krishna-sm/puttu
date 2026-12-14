@@ -42,12 +42,10 @@ describe("createApiEnv", () => {
     },
   );
 
-  it.each(["debug", "info", "warn", "error"])(
+  it.each(["debug", "info", "warn", "error"] as const)(
     "accepts LOG_LEVEL=%s",
     (LOG_LEVEL) => {
-      expect(createApiEnv({ ...valid, LOG_LEVEL }).LOG_LEVEL).toBe(
-        LOG_LEVEL as "debug" | "info" | "warn" | "error",
-      );
+      expect(createApiEnv({ ...valid, LOG_LEVEL }).LOG_LEVEL).toBe(LOG_LEVEL);
     },
   );
 

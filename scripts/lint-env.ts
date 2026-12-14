@@ -31,13 +31,12 @@ const IGNORED_DIRS = new Set([
 
 function isIgnoredRelativePath(relPath: string): boolean {
   const normalized = relPath.split(path.sep).join("/");
-  if (normalized === "packages/env" || normalized.startsWith("packages/env/")) {
-    return true;
-  }
-  if (normalized.endsWith("/next-env.d.ts") || normalized === "next-env.d.ts") {
-    return true;
-  }
-  return false;
+  return (
+    normalized === "packages/env" ||
+    normalized.startsWith("packages/env/") ||
+    normalized === "next-env.d.ts" ||
+    normalized.endsWith("/next-env.d.ts")
+  );
 }
 
 function getLineAndColumn(
@@ -73,15 +72,14 @@ function isProcessReference(node: Node | null | undefined): boolean {
   if (node.type === "Identifier") {
     return node.name === "process";
   }
-  if (node.type === "MemberExpression") {
-    const prop = getStaticPropertyName(node);
-    return (
-      prop === "process" &&
-      node.object.type === "Identifier" &&
-      (node.object.name === "globalThis" || node.object.name === "global")
-    );
+  if (node.type !== "MemberExpression") {
+    return false;
   }
-  return false;
+  return (
+    getStaticPropertyName(node) === "process" &&
+    node.object.type === "Identifier" &&
+    (node.object.name === "globalThis" || node.object.name === "global")
+  );
 }
 
 export function findEnvViolations(
@@ -91,16 +89,21 @@ export function findEnvViolations(
   const result = parseSync(filePath, sourceText);
   const violations: EnvViolation[] = [];
 
+  const report = (
+    offset: number,
+    rule: EnvViolation["rule"],
+    message: string,
+  ) => {
+    const { line, column } = getLineAndColumn(sourceText, offset);
+    violations.push({ filePath, line, column, rule, message });
+  };
+
   for (const span of result.module.importMetas) {
-    const { line, column } = getLineAndColumn(sourceText, span.start);
-    violations.push({
-      filePath,
-      line,
-      column,
-      rule: "no-direct-import-meta",
-      message:
-        "Direct use of `import.meta` is forbidden; import validated env vars from `@puttu/env/*` instead.",
-    });
+    report(
+      span.start,
+      "no-direct-import-meta",
+      "Direct use of `import.meta` is forbidden; import validated env vars from `@puttu/env/*` instead.",
+    );
   }
 
   const visitor = new Visitor({
@@ -109,50 +112,37 @@ export function findEnvViolations(
         isProcessReference(node.object) &&
         getStaticPropertyName(node) === "env"
       ) {
-        const { line, column } = getLineAndColumn(sourceText, node.start);
-        violations.push({
-          filePath,
-          line,
-          column,
-          rule: "no-direct-process-env",
-          message:
-            "Direct use of `process.env` is forbidden; import validated env vars from `@puttu/env/*` instead.",
-        });
+        report(
+          node.start,
+          "no-direct-process-env",
+          "Direct use of `process.env` is forbidden; import validated env vars from `@puttu/env/*` instead.",
+        );
       }
     },
     VariableDeclarator(node) {
-      if (node.id.type === "ObjectPattern" && isProcessReference(node.init)) {
-        for (const prop of node.id.properties) {
-          if (prop.type === "Property") {
-            const keyName =
-              prop.key.type === "Identifier"
-                ? prop.key.name
-                : prop.key.type === "Literal" &&
-                    typeof prop.key.value === "string"
-                  ? prop.key.value
-                  : null;
-            if (keyName === "env") {
-              const { line, column } = getLineAndColumn(sourceText, prop.start);
-              violations.push({
-                filePath,
-                line,
-                column,
-                rule: "no-direct-process-env",
-                message:
-                  "Destructuring `env` from `process` is forbidden; import validated env vars from `@puttu/env/*` instead.",
-              });
-            }
-          } else if (prop.type === "RestElement") {
-            const { line, column } = getLineAndColumn(sourceText, prop.start);
-            violations.push({
-              filePath,
-              line,
-              column,
-              rule: "no-direct-process-env",
-              message:
-                "Spreading `process` is forbidden; import validated env vars from `@puttu/env/*` instead.",
-            });
-          }
+      if (node.id.type !== "ObjectPattern" || !isProcessReference(node.init)) {
+        return;
+      }
+      for (const prop of node.id.properties) {
+        if (prop.type === "RestElement") {
+          report(
+            prop.start,
+            "no-direct-process-env",
+            "Spreading `process` is forbidden; import validated env vars from `@puttu/env/*` instead.",
+          );
+          continue;
+        }
+        if (
+          getStaticPropertyName({
+            computed: prop.computed,
+            property: prop.key,
+          }) === "env"
+        ) {
+          report(
+            prop.start,
+            "no-direct-process-env",
+            "Destructuring `env` from `process` is forbidden; import validated env vars from `@puttu/env/*` instead.",
+          );
         }
       }
     },
@@ -175,17 +165,17 @@ function collectSourceFiles(rootDir: string): string[] {
       const relPath = path.relative(rootDir, fullPath);
 
       if (entry.isDirectory()) {
-        if (IGNORED_DIRS.has(entry.name) || isIgnoredRelativePath(relPath)) {
-          continue;
+        if (!IGNORED_DIRS.has(entry.name) && !isIgnoredRelativePath(relPath)) {
+          walk(fullPath);
         }
-        walk(fullPath);
-      } else if (entry.isFile()) {
-        if (
-          SCANNED_EXTENSIONS.has(path.extname(entry.name)) &&
-          !isIgnoredRelativePath(relPath)
-        ) {
-          files.push(fullPath);
-        }
+        continue;
+      }
+      if (
+        entry.isFile() &&
+        SCANNED_EXTENSIONS.has(path.extname(entry.name)) &&
+        !isIgnoredRelativePath(relPath)
+      ) {
+        files.push(fullPath);
       }
     }
   }
@@ -208,8 +198,7 @@ export function lintWorkspaceEnv(rootDir: string): EnvViolation[] {
 }
 
 if (process.argv[1]?.endsWith("lint-env.ts")) {
-  const rootDir = process.cwd();
-  const violations = lintWorkspaceEnv(rootDir);
+  const violations = lintWorkspaceEnv(process.cwd());
 
   if (violations.length > 0) {
     for (const v of violations) {
