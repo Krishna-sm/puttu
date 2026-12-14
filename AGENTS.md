@@ -12,9 +12,6 @@ Bun + Turborepo monorepo for Puttu, a centralized multi-provider file management
 | `packages/ui`                | `@puttu/ui`: web UI components (read `packages/ui/AGENTS.md` first)                         |
 | `packages/features/*`        | Feature modules (`packages/features/<name>/server`, `agents/rules/feature-architecture.md`) |
 | `packages/shared`            | `@puttu/shared`: shared contracts, DTO schemas, and types                                   |
-| `packages/crypto`            | `@puttu/crypto`: encryption, key hashing, path canonicalization, log redaction              |
-| `packages/storage`           | `@puttu/storage`: storage provider adapters                                                 |
-| `packages/sdk`               | `@puttu/sdk`: developer REST client                                                         |
 | `packages/typescript-config` | `@puttu/typescript-config`: shared tsconfig bases                                           |
 
 ## Commands

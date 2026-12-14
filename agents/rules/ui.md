@@ -24,7 +24,7 @@ Hooks follow the same co-located pattern under `packages/ui/src/hooks/<name>/`.
 2. **Ship Complete Component Bundles**:
    - Any new or modified UI component or hook must update its `.tsx`, `.stories.tsx` (with `play` test), `.mdx`, and `.test.tsx` in the same change.
 3. **App Talks Only to API**:
-   - `apps/web` UI and client components must never import `@puttu/db`, `@puttu/crypto`, or connect directly to PostgreSQL. All mutations and reads cross typed API contracts.
+   - `apps/web` UI and client components must never import `@puttu/db` or connect directly to PostgreSQL. All mutations and reads cross typed API contracts.
 4. **Permission Gating in UI**:
    - Gate privileged controls with explicit permission components (e.g. `<HasPermission>`), while enforcing real authorization server-side in `apps/api` and Next.js Server Components.
 5. **Next.js 16 `proxy.ts`**:

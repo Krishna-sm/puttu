@@ -6,7 +6,7 @@ Next.js 16 web console using `proxy.ts`. Read [agents/rules/ui.md](../../agents/
 
 - Use `apps/web/proxy.ts` (`export function proxy(request: NextRequest)`) for security headers and edge session gates; never use legacy `middleware.ts`.
 - Verify authentication and permissions at each protected Server Component `page.tsx` / Server Action in addition to `proxy.ts`.
-- Reuse `@puttu/ui` components before writing custom markup, and talk to the backend through typed API contracts—never import `@puttu/db` or `@puttu/crypto` in client components.
+- Reuse `@puttu/ui` components before writing custom markup, and talk to the backend through typed API contracts—never import `@puttu/db` in client components.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
