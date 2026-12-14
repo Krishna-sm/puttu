@@ -8,12 +8,10 @@ describe("createCommonEnv", () => {
     expect(createCommonEnv({ NODE_ENV: "" }).NODE_ENV).toBe("development");
   });
 
-  it.each(["development", "test", "production"])(
+  it.each(["development", "test", "production"] as const)(
     "accepts NODE_ENV=%s",
     (NODE_ENV) => {
-      expect(createCommonEnv({ NODE_ENV }).NODE_ENV).toBe(
-        NODE_ENV as "development" | "test" | "production",
-      );
+      expect(createCommonEnv({ NODE_ENV }).NODE_ENV).toBe(NODE_ENV);
     },
   );
 
