@@ -3,10 +3,11 @@
   "ui": "tui",
   "agentGuidance": true,
   "globalEnv": ["NODE_ENV"],
-  "globalPassThroughEnv": ["DATABASE_URL", "API_PORT"],
+  "globalPassThroughEnv": ["DATABASE_URL", "API_PORT", "LOG_LEVEL"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "env": ["NEXT_PUBLIC_API_URL"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
@@ -14,10 +15,14 @@
       "dependsOn": ["^lint"]
     },
     "typecheck": {
-      "dependsOn": ["^typecheck"]
+      "dependsOn": ["^build", "^typecheck"]
+    },
+    "test": {
+      "dependsOn": ["^build"]
     },
     "dev": {
       "cache": false,
+      "env": ["NEXT_PUBLIC_API_URL"],
       "persistent": true
     },
     "db:generate": {

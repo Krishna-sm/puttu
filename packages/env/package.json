@@ -1,0 +1,42 @@
+{
+  "name": "@puttu/env",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./common": {
+      "types": "./dist/common.d.ts",
+      "default": "./dist/common.js"
+    },
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "default": "./dist/api.js"
+    },
+    "./db": {
+      "types": "./dist/db.d.ts",
+      "default": "./dist/db.js"
+    },
+    "./web": {
+      "types": "./dist/web.d.ts",
+      "default": "./dist/web.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "lint": "bun fmt --check .",
+    "typecheck": "bun check",
+    "test": "bun run build && bun test"
+  },
+  "dependencies": {
+    "@t3-oss/env-core": "^0.13.10",
+    "@t3-oss/env-nextjs": "^0.13.10",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@puttu/typescript-config": "workspace:*",
+    "@types/bun": "^1.4.5",
+    "@types/node": "26.4.1",
+    "typescript": "7.0.2"
+  }
+}

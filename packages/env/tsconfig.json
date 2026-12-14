@@ -1,0 +1,10 @@
+{
+  "extends": "@puttu/typescript-config/node-library.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "types": ["node", "bun"]
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
+}

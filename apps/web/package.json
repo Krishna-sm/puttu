@@ -11,6 +11,7 @@
     "typecheck": "next typegen && bun check"
   },
   "dependencies": {
+    "@puttu/env": "workspace:*",
     "@puttu/shared": "workspace:*",
     "@puttu/ui": "workspace:*",
     "next": "16.3.8",

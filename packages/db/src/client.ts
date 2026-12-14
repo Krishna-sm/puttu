@@ -1,3 +1,4 @@
+import { createDbEnv } from "@puttu/env/db";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
@@ -19,11 +20,7 @@ let cachedDb: PuttuDb | null = null;
 
 export function getDb(): PuttuDb {
   if (!cachedDb) {
-    const url = process.env.DATABASE_URL;
-    if (!url) {
-      throw new Error("DATABASE_URL environment variable is required");
-    }
-    cachedDb = createDb(url);
+    cachedDb = createDb(createDbEnv().DATABASE_URL);
   }
   return cachedDb;
 }

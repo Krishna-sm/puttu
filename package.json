@@ -2,20 +2,22 @@
   "name": "puttu",
   "private": true,
   "scripts": {
-    "build": "turbo run build",
-    "dev": "turbo run dev",
-    "dx": "docker compose up -d postgres && turbo run dev",
-    "lint": "bun fmt --check",
+    "build": "bun --env-file=.env turbo run build",
+    "dev": "bun --env-file=.env turbo run dev",
+    "dx": "docker compose up -d postgres && bun --env-file=.env turbo run dev",
+    "lint": "bun fmt --check && bun scripts/lint-env.ts",
     "format": "bun fmt",
-    "typecheck": "turbo run typecheck",
+    "typecheck": "bun --env-file=.env turbo run typecheck",
+    "test": "bun --env-file=.env turbo run test",
     "prepare": "husky",
-    "db:generate": "turbo run db:generate --filter=@puttu/db",
-    "db:migrate": "turbo run db:migrate --filter=@puttu/db",
-    "db:push": "turbo run db:push --filter=@puttu/db",
-    "db:studio": "bun --cwd packages/db run db:studio"
+    "db:generate": "bun --env-file=.env turbo run db:generate --filter=@puttu/db",
+    "db:migrate": "bun --env-file=.env turbo run db:migrate --filter=@puttu/db",
+    "db:push": "bun --env-file=.env turbo run db:push --filter=@puttu/db",
+    "db:studio": "bun --env-file=.env --cwd packages/db run db:studio"
   },
   "devDependencies": {
     "husky": "^9.1.7",
+    "oxc-parser": "^0.162.0",
     "turbo": "^2.11.14",
     "typescript": "7.0.2"
   },
